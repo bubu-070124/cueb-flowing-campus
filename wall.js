@@ -38,7 +38,7 @@
     Object.entries({x:`${position.x}px`,y:position.y,w:`${position.w}px`,h:`${position.h}px`,tilt:position.tilt,z:position.z}).forEach(([key,value])=>el.style.setProperty(`--${key}`,value));
     const coverStyle=item.coverZoom?` style="transform:scale(${item.coverZoom});transform-origin:left top"`:'';
     const visual=item.blank?'<div class="frame"><div><div class="plus">+</div><div class="invite">留下你的瞬间<br>留下你的校园回忆</div></div></div>':item.demo&&!item.src?'<div class="frame"><div class="demo-photo"></div></div>':`<div class="frame"><img src="${item.src}" alt="${item.title}" loading="lazy" decoding="async" draggable="false"${coverStyle}></div>`;
-    el.innerHTML=`${item.memoryPath?`<span class="tag">${item.diorama?'360°微缩':item.video?'动态粒子':'触摸进入'}</span>`:''}${visual}<div class="meta"><b>${item.title}</b><span>${item.note}</span></div>`;el._memory=item;return el;
+    el.innerHTML=`${item.memoryPath?`<span class="tag">${item.video?'动态实景':'实景记忆'}</span>`:''}${visual}<div class="meta"><b></b><span></span></div>`;el.querySelector(".meta b").textContent=item.title;el.querySelector(".meta span").textContent=item.note;el._memory=item;return el;
   }
   function section(items,onSelect){
     const el=document.createElement('div');el.className='wall-section';
@@ -49,9 +49,9 @@
     const viewport=track.parentElement;
     let items=memories.slice(),x=0,last=performance.now(),paused=false,half=items.length*310+190,velocity=0,dragging=false,lastPointerX=0,lastPointerTime=0,dragDistance=0,suppressClick=false;
     function render(){track.replaceChildren(section(items,onSelect),section(items,onSelect));requestAnimationFrame(()=>{half=track.firstElementChild.offsetWidth;});}
-    function tick(now){const dt=Math.min(40,now-last);last=now;if(!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches){x+=(-.018+velocity)*dt;velocity*=Math.exp(-dt/650);if(Math.abs(velocity)<.002)velocity=0;while(-x>=half)x+=half;track.style.transform=`translate3d(${x}px,0,0)`;}requestAnimationFrame(tick);}
+    function tick(now){const dt=Math.min(40,now-last);last=now;if(!paused){if(!dragging&&!matchMedia('(prefers-reduced-motion: reduce)').matches){x+=(-.018+velocity)*dt;velocity*=Math.exp(-dt/650);}if(Math.abs(velocity)<.002)velocity=0;while(-x>=half)x+=half;while(x>0)x-=half;track.style.transform=`translate3d(${x}px,0,0)`;}requestAnimationFrame(tick);}
     viewport.addEventListener('pointerdown',event=>{if(event.button!==0)return;dragging=true;dragDistance=0;lastPointerX=event.clientX;lastPointerTime=performance.now();viewport.classList.add('dragging');});
-    addEventListener('pointermove',event=>{if(!dragging)return;const now=performance.now(),dx=event.clientX-lastPointerX,dt=Math.max(8,now-lastPointerTime);dragDistance+=Math.abs(dx);if(dx<0){x+=dx*.9;velocity=Math.max(-.65,Math.min(0,dx/dt*.72));}lastPointerX=event.clientX;lastPointerTime=now;});
+    addEventListener('pointermove',event=>{if(!dragging)return;const now=performance.now(),dx=event.clientX-lastPointerX,dt=Math.max(8,now-lastPointerTime);dragDistance+=Math.abs(dx);x+=dx*.9;velocity=Math.max(-.65,Math.min(.65,dx/dt*.72));lastPointerX=event.clientX;lastPointerTime=now;});
     function release(){if(!dragging)return;dragging=false;viewport.classList.remove('dragging');suppressClick=dragDistance>8;setTimeout(()=>{suppressClick=false;},0);}
     addEventListener('pointerup',release);addEventListener('pointercancel',release);viewport.addEventListener('click',event=>{if(suppressClick){event.preventDefault();event.stopPropagation();}},true);
     render();requestAnimationFrame(tick);return{pause(){paused=true},resume(){paused=false},addDemo(caption,src){items.splice(items.length-1,0,{id:`demo-${Date.now()}`,title:'此刻 · 新的一帧',note:caption||'我们刚好都在这里',ratio:.75,demo:true,src});render();},items:()=>items.slice()};
