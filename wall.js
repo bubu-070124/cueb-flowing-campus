@@ -38,7 +38,7 @@
     Object.entries({x:`${position.x}px`,y:position.y,w:`${position.w}px`,h:`${position.h}px`,tilt:position.tilt,z:position.z}).forEach(([key,value])=>el.style.setProperty(`--${key}`,value));
     const coverStyle=item.coverZoom?` style="transform:scale(${item.coverZoom});transform-origin:left top"`:'';
     const visual=item.blank?'<div class="frame"><div><div class="plus">+</div><div class="invite">留下你的瞬间<br>留下你的校园回忆</div></div></div>':item.demo&&!item.src?'<div class="frame"><div class="demo-photo"></div></div>':`<div class="frame"><img src="${item.src}" alt="${item.title}" loading="lazy" decoding="async" draggable="false"${coverStyle}></div>`;
-    el.innerHTML=`${item.memoryPath?`<span class="tag">${item.video?'动态实景':'实景记忆'}</span>`:''}${visual}<div class="meta"><b></b><span></span></div>`;el.querySelector(".meta b").textContent=item.title;el.querySelector(".meta span").textContent=item.note;el._memory=item;return el;
+    el.innerHTML=`${item.memoryPath?`<span class="tag">${window.CampusSharpGallery?.has(item.id)?'3D 实景':item.video?'动态实景':'实景记忆'}</span>`:''}${visual}<div class="meta"><b></b><span></span></div>`;el.querySelector(".meta b").textContent=item.title;el.querySelector(".meta span").textContent=item.note;el._memory=item;return el;
   }
   function section(items,onSelect){
     const el=document.createElement('div');el.className='wall-section';
