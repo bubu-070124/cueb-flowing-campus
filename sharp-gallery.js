@@ -36,7 +36,7 @@
     if(!has(entry.id)||typeof dialog.showModal!=="function")return false;
     active={card,...callbacks};
     dialog.querySelector("b").textContent=entry.title+" · 3D 实验";
-    frame.src="sharp-preview/"+scenes[entry.id]+"index.html?embedded=1&v=20261217-4";
+    frame.src="sharp-preview/"+scenes[entry.id]+"index.html?embedded=1&v=20261217-5";
     dialog.showModal();
     window.dispatchEvent(new CustomEvent('campus:viewer',{detail:true}));
     return true;

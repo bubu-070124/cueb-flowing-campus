@@ -115,4 +115,6 @@ async function startFull(allowSlow=false){
 }
 fullButton.onclick=()=>startFull(true);
 showFallback('',true);
-startFull();
+msg('真实 3DGS · 预渲染视角模式');
+stats.textContent='当前显示同一完整模型生成的 '+(NX*NY)+' 个真实相机视角。可立即拖动；如需实时渲染，点击「加载完整实时 3D」。';
+fullButton.hidden=false;
