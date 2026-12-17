@@ -20,6 +20,7 @@
     @media(max-width:700px){.counter{display:none}.polaroid{transform:rotate(var(--tilt)) scale(.82);transform-origin:top left}.capture{grid-template-columns:1fr}.capture-view{min-height:250px}.capture-side{padding:22px}}@media(prefers-reduced-motion:reduce){#photo-track{will-change:auto}}
   </style>
   <link rel="stylesheet" href="./immersive.css?v=20261217-2">
+  <link rel="stylesheet" href="./bowen-sharp.css?v=1">
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div><canvas id="ambient" aria-hidden="true"></canvas>
@@ -45,11 +46,30 @@
  <div class="real-top"><div><h2 id="real-title"></h2><p id="real-note"></p></div><button class="real-close" id="real-close" aria-label="返回照片墙">×</button></div>
  <div class="real-window" id="real-window"><div class="real-surface" id="real-surface"><img id="real-media" class="real-media" alt="校园实拍照片"><video id="real-video" class="real-media" muted playsinline loop preload="metadata"></video><canvas id="real-gl" aria-hidden="true"></canvas></div></div>
  <div class="real-loading" id="real-loading" role="status">正在唤醒这一帧记忆…</div>
- <div class="real-hint" id="real-hint"></div><div class="real-controls"><button id="real-play" hidden>暂停</button><button id="real-zoom">放大</button><button id="real-reset">回到原位</button><button id="real-mode" class="mode">粒子艺术</button></div>
+ <div class="real-hint" id="real-hint"></div><div class="real-controls"><button id="real-sharp" class="mode" hidden>博学楼 · 3D 视角</button><button id="real-play" hidden>暂停</button><button id="real-zoom">放大</button><button id="real-reset">回到原位</button><button id="real-mode" class="mode">粒子艺术</button></div>
 </section>
+  <dialog id="bowen-sharp" aria-labelledby="bowen-title">
+    <div class="bowen-shell">
+      <figure class="bowen-view"><img id="bowen-image" width="420" height="747" draggable="false" alt="博学楼实拍重建，前景是树冠，右侧是红砖楼面"></figure>
+      <section class="bowen-info">
+        <p class="bowen-tag">流动的校园 / 实景档案</p>
+        <h2 id="bowen-title">仰望 · 博学楼</h2>
+        <p>左右移动，看看近处树冠如何掠过楼身。</p>
+        <p>Apple SHARP 三维重建 · 预渲染视角</p>
+        <input id="bowen-range" type="range" min="0" max="64" value="32" aria-label="博学楼左右视角">
+        <div class="bowen-actions">
+          <button type="button" id="bowen-tilt" aria-pressed="false">开启手机感应</button>
+          <button type="button" id="bowen-reset">回正</button>
+          <button type="button" id="bowen-close" autofocus>返回视频</button>
+        </div>
+        <p id="bowen-status" role="status"></p>
+      </section>
+    </div>
+  </dialog>
   <section id="memory-stage" aria-hidden="true"><div class="memory-loading">正在唤醒这一帧记忆</div><iframe id="memory-frame" title="校园粒子回忆"></iframe><button class="memory-close" id="memory-close" aria-label="返回照片墙">×</button></section>
   <dialog id="capture-panel"><section class="capture"><div class="capture-view"><video id="camera-preview" autoplay muted playsinline></video><canvas id="camera-particle-preview"></canvas><div class="camera-placeholder" id="camera-placeholder" role="status">上传已有照片<br>或开启摄像头现场拍摄</div><div class="countdown" id="countdown">3</div></div><div class="capture-side"><div id="shoot-step"><h2>留下你的瞬间</h2><p>上传一张拍好的照片，或和朋友现场摆一个姿势，让此刻成为校园时间河里新的一帧。</p><div class="privacy">照片只在当前设备中转成低分辨率粒子画面，原图不会上传或保存；摄像头也只在你点击后开启。</div></div><div class="caption-step" id="caption-step"><h2>写下此刻</h2><p>不留姓名，只留一句校园记忆。</p><label for="caption-input">15 个汉字以内</label><input id="caption-input" maxlength="15" placeholder="我们刚好都在这里"></div><input id="photo-upload" type="file" accept="image/*" hidden><div class="capture-actions"><button id="capture-cancel">取消</button><button id="capture-upload">上传照片</button><button class="primary" id="capture-primary">开启摄像头</button></div></div></section></dialog>
   <div class="toast" id="toast" role="status"></div>
-  <script src="./ambient.js?v=20261217-2" defer></script><script src="./immersive.js?v=20261217-1" defer></script><script src="./wall.js?v=20261217-1" defer></script><script src="./particles.js?v=20261012-6" defer></script><script src="./capture.js?v=20260919-3" defer></script><script src="./main.js?v=20261217-1" defer></script>
+  <script src="./ambient.js?v=20261217-2" defer></script><script src="./immersive.js?v=20261217-sharp1" defer></script><script src="./wall.js?v=20261217-1" defer></script><script src="./particles.js?v=20261012-6" defer></script><script src="./capture.js?v=20260919-3" defer></script><script src="./main.js?v=20261217-1" defer></script>
+  <script src="./bowen-sharp.js?v=1" defer></script>
 </body>
 </html>

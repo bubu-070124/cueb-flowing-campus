@@ -39,7 +39,7 @@ function create(stage){
  media.src=src;
  }
  function open(entry,card,close,art){item=entry;focus=card||document.activeElement;onClose=close;onArt=art;active=true;const id=++token;reset();ratio=entry.ratio||1.33;isVideo=!!entry.video;usingGL=false;
- const canArt=!!entry.memoryPath;stage.classList.remove('ready');stage.classList.add('active');stage.setAttribute('aria-hidden','false');stage.inert=false;
+ const canArt=!!entry.memoryPath;const sharp=$('real-sharp');if(sharp)sharp.hidden=entry.id!=='video-learning-building'||typeof $('bowen-sharp')?.showModal!=='function';stage.classList.remove('ready');stage.classList.add('active');stage.setAttribute('aria-hidden','false');stage.inert=false;
  $('real-title').textContent=entry.title;$('real-note').textContent=entry.note;$('real-loading').textContent='正在唤醒这一帧记忆…';$('real-hint').textContent=isVideo?'原始实拍视频 · 拖动与缩放':'拖动或移动鼠标 · 感受视差空间';
  atmos.style.backgroundImage='url("'+entry.src+'")';mode.hidden=!canArt;mode.textContent=entry.diorama?'3D 微缩':'粒子艺术';play.hidden=!isVideo;play.textContent='暂停';
  media.style.display=isVideo?'none':'block';media.style.opacity='1';canvas.style.display='none';video.style.display=isVideo?'block':'none';
