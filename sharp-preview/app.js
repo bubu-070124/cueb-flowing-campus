@@ -32,10 +32,14 @@ function metadata(buffer){
  if(!(f>0&&w>0&&h>0&&Number.isFinite(f)))throw Error('缺少 SHARP 相机内参。');
  return {f,w,h,count:v.count,range:clamp((Number.isFinite(near)&&near>0?near:2)*.09,.025,.7)};
 }
-function setupGL(){
+function setupGL(allowSlow=false){
  if(gl)return;
- gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
- if(!gl)throw Error('此设备不支持 WebGL 2');
+ const context=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,failIfMajorPerformanceCaveat:!allowSlow});
+ if(!context)throw Error(allowSlow?'此设备无法开启 WebGL 2':'此设备暂不适合自动启动实时渲染');
+ const ext=context.getExtension('WEBGL_debug_renderer_info');
+ const renderer=String(context.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:context.RENDERER)||'');
+ if(!allowSlow&&/swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic|warp renderer/i.test(renderer))throw Error('当前浏览器正在使用软件渲染');
+ gl=context;
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
  program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexShaderSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentShaderSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE_MINUS_DST_ALPHA,gl.ONE,gl.ONE_MINUS_DST_ALPHA,gl.ONE);gl.clearColor(0,0,0,0);
@@ -87,9 +91,17 @@ function showFallback(reason, loading=false){
  if(loading){msg('可先拖动体验 · 正在加载完整三维');stats.textContent='正在后台读取这张照片的完整三维模型。当前显示同一模型渲染的真实视角。';}
  else {msg('真实 3DGS · 预渲染视角模式');stats.textContent='实时渲染暂不可用（'+reason+'）。当前显示同一 '+config.count.toLocaleString()+' 高斯模型离线计算的 '+(NX*NY)+' 个真实相机视角。';}
 }
-(async()=>{try{
- showFallback('',true);
- setupGL();
+const fullButton=document.createElement('button');
+fullButton.type='button';fullButton.className='secondary';fullButton.hidden=true;fullButton.textContent='加载完整实时 3D';
+$('compare').parentElement.append(fullButton);
+let startingModel=false;
+async function startFull(allowSlow=false){
+ if(startingModel)return;
+ startingModel=true;fullButton.hidden=true;
+ try{
+  if(!allowSlow&&(navigator.connection?.saveData||/(^|-)2g$/.test(navigator.connection?.effectiveType||'')))throw Error('已启用省流量模式');
+  setupGL(allowSlow);
+  showFallback('',true);
  const meta=await (await fetch('scene.json',{priority:'low'})).json();
  const parts=await Promise.all(Array.from({length:meta.parts||4},(_,i)=>i).map(async i=>{const r=await fetch(config.prefix+i+'.bin',{priority:'low'});if(!r.ok)throw Error('模型下载失败');return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());}));
  const data=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let off=0;for(const p of parts){data.set(p,off);off+=p.length;}
@@ -98,4 +110,9 @@ function showFallback(reason, loading=false){
  for(let i=0;i<meta.count;i++){const a=i*20,b=i*8;const q0=lo[0]+st[0]*view.getUint16(a,true),q1=lo[1]+st[1]*view.getUint16(a+2,true),z=Math.exp(lo[2]+st[2]*view.getUint16(a+4,true));floats[b]=q0*z;floats[b+1]=q1*z;floats[b+2]=z;for(let k=3;k<6;k++)floats[b+k]=Math.exp(lo[k]+st[k]*view.getUint16(a+k*2,true));bytes.set(data.subarray(a+12,a+20),i*32+24);}
  await load(out,meta);
  }else{if(data.length!==meta.count*32)throw Error('模型长度校验不符');await load(data.buffer,meta);}
- }catch(e){showFallback(e.message);}})();
+ }catch(e){showFallback(e.message);fullButton.hidden=false;}
+ finally{startingModel=false;}
+}
+fullButton.onclick=()=>startFull(true);
+showFallback('',true);
+startFull();
